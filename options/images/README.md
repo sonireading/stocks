@@ -1,12 +1,15 @@
 # Options strategy images
 
-The strategy visuals are stored here:
+The main options guide displays the original uploaded illustrations and the three newly created expiration payoff charts.
 
-| File | Visual |
+| File | Purpose |
 |---|---|
-| [long-straddle-payoff.jpg](long-straddle-payoff.jpg) | Long straddle expiration payoff |
-| [long-strangle-payoff.jpg](long-strangle-payoff.jpg) | Long strangle expiration payoff |
-| [iron-condor-payoff.jpg](iron-condor-payoff.jpg) | Iron condor expiration payoff |
-| [options-strategy-gossip-comparison.jpg](options-strategy-gossip-comparison.jpg) | Storytelling-style comparison infographic |
+| [long-straddle-payoff-accurate.svg](long-straddle-payoff-accurate.svg) | Calculated long straddle expiration P/L |
+| [long-strangle-payoff-accurate.svg](long-strangle-payoff-accurate.svg) | Calculated long strangle expiration P/L |
+| [iron-condor-payoff-accurate.svg](iron-condor-payoff-accurate.svg) | Calculated iron condor expiration P/L |
+| [long-straddle-payoff.jpg](long-straddle-payoff.jpg) | Original uploaded straddle visual |
+| [long-strangle-payoff.jpg](long-strangle-payoff.jpg) | Original uploaded strangle visual |
+| [iron-condor-payoff.jpg](iron-condor-payoff.jpg) | Original uploaded iron condor visual |
+| [options-strategy-gossip-comparison.jpg](options-strategy-gossip-comparison.jpg) | Original comparison infographic |
 
-**Review note:** The comparison infographic labels the long strangle breakevens as approximately $93 and $107. For the example in the main guide ($95 put + $105 call, with $4 total debit), the correct expiration breakevens are **$91 and $109**. Use the numerical examples in the main guide as the source of truth.
+The SVG charts use the numerical examples in the main guide, show expiration profit/loss for one contract per leg (100-share multiplier), and exclude fees, taxes, and execution costs. The infographic's strangle breakevens ($93/$107) do not match the guide's $4 debit example; the correct values are $91/$109.
