@@ -344,3 +344,30 @@ flowchart LR
 | Long strangle | A wider, flatter-bottomed **V** shape | A very large move beyond either breakeven |
 | Iron condor | A flat-topped **hill** between the short strikes, sloping down toward capped losses | Price remains in the profitable middle range |
 
+---
+
+## Visual gallery: the options-market gossip desk
+
+Meet the three personalities in the options market:
+
+- **Long Straddle — The Drama Queen:** “I don't care whether the stock goes up or down. Just give me a BIG move!” You buy a call and a put at the same strike. The catch? You paid for both tickets, so a small move may not be enough to cover the premium.
+- **Long Strangle — The Budget Friend:** “I want the same drama, but I'm not paying premium-seat prices.” You buy an out-of-the-money put and call at different strikes. The entry debit is often lower, but the stock has to travel farther before the trade breaks even.
+- **Iron Condor — The Peacekeeper:** “Everybody stay inside the lines, please.” You sell an out-of-the-money put spread and call spread, collecting a credit. You want the stock to stay in the middle range; if it breaks out, the protective wings cap the defined spread risk.
+
+### Long straddle: the drama queen
+
+![Long straddle payoff diagram](images/long-straddle-payoff.jpg)
+
+### Long strangle: the budget friend
+
+![Long strangle payoff diagram](images/long-strangle-payoff.jpg)
+
+### Iron condor: the peacekeeper
+
+![Iron condor payoff diagram](images/iron-condor-payoff.jpg)
+
+### All three at the gossip table
+
+![Options strategy comparison infographic](images/options-strategy-gossip-comparison.jpg)
+
+**Important visual correction:** The comparison infographic shows the long strangle breakevens as about $93 and $107. For the example used in this guide (buy the $95 put for $2 and the $105 call for $2; total debit $4), the correct expiration breakevens are **$91 and $109**. The numerical example and payoff table in this guide are correct; use those values rather than the infographic labels.
