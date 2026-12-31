@@ -233,3 +233,114 @@ C. $500
 ## Important reminder
 
 All payoff examples above describe the position **at expiration** and assume the quoted premiums are executable. Before expiration, option values are also affected by time, implied volatility, and other pricing factors. Multi-leg orders may not fill at the displayed midpoint. Assignment, pin risk, liquidity, fees, taxes, and broker-specific procedures can change the realized outcome. Learn the mechanics and practice calculating risk before placing a live trade.
+
+
+---
+
+## Visual diagrams
+
+The diagrams below show how the option legs are assembled and the **general expiration payoff shape**. They are conceptual, not to scale; use the numerical tables above for the exact example values.
+
+### 1. Long straddle — buy call + buy put at the same strike
+
+**Position construction**
+
+```mermaid
+flowchart TB
+    U["Underlying stock ≈ $100"]
+    U --> C["BUY $100 CALL"]
+    U --> P["BUY $100 PUT"]
+    C --> C1["Benefits from a strong rise"]
+    P --> P1["Benefits from a strong fall"]
+    C1 --> R["Combined position: long volatility"]
+    P1 --> R
+```
+
+**Expiration payoff shape**
+
+The position has its largest loss at the strike ($100 in the example). Profit potential increases as the stock moves sufficiently far in either direction.
+
+```mermaid
+flowchart LR
+    A["Stock falls a lot<br/>Below $90"] --> B["PROFIT"]
+    B --> C["Lower breakeven<br/>$90"]
+    C --> D["LOSS ZONE"]
+    D --> E["Maximum loss<br/>at $100"]
+    E --> F["LOSS ZONE"]
+    F --> G["Upper breakeven<br/>$110"]
+    G --> H["PROFIT"]
+    H --> I["Stock rises a lot<br/>Above $110"]
+```
+
+### 2. Long strangle — buy an OTM put + buy an OTM call
+
+**Position construction**
+
+```mermaid
+flowchart TB
+    U["Underlying stock ≈ $100"]
+    U --> P["BUY $95 PUT"]
+    U --> C["BUY $105 CALL"]
+    P --> P1["Benefits from a large fall"]
+    C --> C1["Benefits from a large rise"]
+    P1 --> R["Combined position: lower debit, wider breakevens"]
+    C1 --> R
+```
+
+**Expiration payoff shape**
+
+The stock can finish between $95 and $105 and both options can expire worthless. In this example, the position breaks even at $91 and $109.
+
+```mermaid
+flowchart LR
+    A["Below $91"] --> B["PROFIT"]
+    B --> C["$91 lower breakeven"]
+    C --> D["LOSS"]
+    D --> E["$95–$105<br/>Maximum loss zone"]
+    E --> F["LOSS"]
+    F --> G["$109 upper breakeven"]
+    G --> H["PROFIT<br/>Above $109"]
+```
+
+### 3. Iron condor — sell an inner put/call and buy protective outer wings
+
+**Position construction**
+
+```mermaid
+flowchart TB
+    U["Underlying stock ≈ $100"]
+    U --> LP["BUY $90 PUT<br/>Protective lower wing"]
+    U --> SP["SELL $95 PUT<br/>Short put"]
+    U --> SC["SELL $105 CALL<br/>Short call"]
+    U --> LC["BUY $110 CALL<br/>Protective upper wing"]
+    LP --> P["Put credit spread"]
+    SP --> P
+    SC --> C["Call credit spread"]
+    LC --> C
+    P --> IC["IRON CONDOR<br/>Net credit = $1/share"]
+    C --> IC
+```
+
+**Expiration payoff shape**
+
+The maximum-profit region is between the short strikes ($95 and $105). The protective long options cap the loss beyond the outer strikes ($90 and $110).
+
+```mermaid
+flowchart LR
+    A["$90 or lower"] --> B["MAX LOSS<br/>$400"]
+    B --> C["$94<br/>Lower breakeven"]
+    C --> D["Partial loss"]
+    D --> E["$95 to $105<br/>MAX PROFIT $100"]
+    E --> F["Partial loss"]
+    F --> G["$106<br/>Upper breakeven"]
+    G --> H["$110 or higher<br/>MAX LOSS $400"]
+```
+
+### At-a-glance payoff comparison
+
+| Strategy | What the expiration profile looks like | Best-case market behavior |
+|---|---|---|
+| Long straddle | A wide **V** shape, with the lowest point at the strike | A sufficiently large move up or down |
+| Long strangle | A wider, flatter-bottomed **V** shape | A very large move beyond either breakeven |
+| Iron condor | A flat-topped **hill** between the short strikes, sloping down toward capped losses | Price remains in the profitable middle range |
+
