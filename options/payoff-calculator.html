@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Options Payoff Calculator | Straddle, Strangle & Iron Condor</title>
+<style>
+:root{color-scheme:light;--ink:#182230;--muted:#5b6675;--line:#dce2e8;--panel:#f6f8fa;--accent:#2457a7;--green:#137547;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:28px 18px 56px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 14px}.intro{color:var(--muted);max-width:780px;margin:0 0 22px}
+.toolbar,.panel,.metric{border:1px solid var(--line);border-radius:14px;background:#fff}.toolbar{padding:16px;margin-bottom:16px;display:flex;gap:16px;align-items:end;flex-wrap:wrap}.panel{padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.field label{display:block;font-size:.85rem;font-weight:650;margin-bottom:5px}.field input,.field select{width:100%;padding:10px;border:1px solid #b9c3ce;border-radius:8px;font:inherit;background:white;color:var(--ink)}.field small{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.metric{padding:12px;background:var(--panel)}.metric span{display:block;color:var(--muted);font-size:.8rem}.metric strong{font-size:1.25rem}.positive{color:var(--green)}.negative{color:var(--red)}
+.chart-wrap{overflow:hidden}svg{width:100%;height:auto;display:block;background:#fbfcfd;border:1px solid var(--line);border-radius:10px}.note{font-size:.88rem;color:var(--muted)}.legs{font-size:.9rem;color:var(--muted);margin:0 0 12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:8px;background:var(--accent);color:white;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#e8edf4;color:var(--ink)}a{color:var(--accent)}.back{display:inline-block;margin-bottom:18px}
+@media(max-width:560px){main{padding:20px 12px 40px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="README.md">← Back to the options guide</a>
+<h1>Options Payoff Calculator</h1>
+<p class="intro">Play with the strikes, premiums, and stock price to see how a long straddle, long strangle, or iron condor behaves <strong>at expiration</strong>. Start with the guide's examples, then change the numbers and see the payoff update.</p>
+<div class="toolbar">
+<div class="field" style="min-width:230px"><label for="strategy">Choose a strategy</label><select id="strategy"><option value="straddle">Long straddle — Drama Queen</option><option value="strangle">Long strangle — Budget Friend</option><option value="condor">Iron condor — Peacekeeper</option></select></div>
+<div class="field"><label for="contracts">Number of contracts</label><input id="contracts" type="number" min="1" step="1" value="1"></div>
+<div class="field"><label for="multiplier">Shares per contract</label><input id="multiplier" type="number" min="1" step="1" value="100"></div>
+</div>
+<section class="panel">
+<h2>Position details</h2>
+<div id="inputs" class="grid"></div>
+<div class="actions"><button id="reset" class="secondary" type="button">Reset example values</button></div>
+<p class="note">Enter option premiums as dollars per share. The calculator assumes all legs have the same expiration and uses the standard payoff at expiration; it does not estimate an option's changing value before expiration.</p>
+</section>
+<section class="panel">
+<h2>Results at expiration</h2>
+<div class="metrics">
+<div class="metric"><span>Selected stock price</span><strong id="selectedPrice">—</strong></div>
+<div class="metric"><span>Profit / loss</span><strong id="pl">—</strong></div>
+<div class="metric"><span>Lower breakeven</span><strong id="lowerBE">—</strong></div>
+<div class="metric"><span>Upper breakeven</span><strong id="upperBE">—</strong></div>
+<div class="metric"><span>Maximum profit</span><strong id="maxProfit">—</strong></div>
+<div class="metric"><span>Maximum loss</span><strong id="maxLoss">—</strong></div>
+</div>
+<div class="field" style="max-width:260px;margin-top:16px"><label for="stock">Stock price at expiration ($)</label><input id="stock" type="number" min="0" step=".01" value="100"></div>
+<p id="explain" class="note"></p>
+</section>
+<section class="panel chart-wrap">
+<h2>Expiration payoff curve</h2>
+<div id="chart"></div>
+<p class="note">The curve shows total position profit/loss after applying the contract count and multiplier. The vertical marker is the selected expiration stock price.</p>
+</section>
+<p class="note"><strong>Important:</strong> Educational tool only, not a trade recommendation. Results are simplified expiration values and exclude commissions, fees, taxes, bid/ask spread, slippage, early assignment, and exercise/settlement complications. Maximum profit/loss labels assume the entered legs form the selected strategy in the usual way. Verify all contract details before trading.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const examples={
+ straddle:{stock:100,fields:[['callStrike','Call strike',100],['callPremium','Call premium',5],['putStrike','Put strike',100],['putPremium','Put premium',5]]},
+ strangle:{stock:100,fields:[['putStrike','Put strike',95],['putPremium','Put premium',2],['callStrike','Call strike',105],['callPremium','Call premium',2]]},
+ condor:{stock:100,fields:[['longPut','Long put strike',90],['longPutPremium','Long put premium',.5],['shortPut','Short put strike',95],['shortPutPremium','Short put premium',1],['shortCall','Short call strike',105],['shortCallPremium','Short call premium',1],['longCall','Long call strike',110],['longCallPremium','Long call premium',.5]]}
+};
+let current='straddle';
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const price=n=>n==null?'—':'$'+n.toFixed(2);
+function fieldHTML([id,label,value]){return '<div class="field"><label for="'+id+'">'+label+' ($)</label><input id="'+id+'" type="number" step=".01" value="'+value+'"></div>'}
+function read(id){return Number($(id).value)}
+function payoff(s,p){
+ if(current==='straddle')return Math.max(s-p.callStrike,0)+Math.max(p.putStrike-s,0)-p.callPremium-p.putPremium;
+ if(current==='strangle')return Math.max(p.putStrike-s,0)+Math.max(s-p.callStrike,0)-p.putPremium-p.callPremium;
+ return Math.max(p.longPut-s,0)-p.longPutPremium-Math.max(p.shortPut-s,0)+p.shortPutPremium-Math.max(s-p.shortCall,0)+p.shortCallPremium-Math.max(s-p.longCall,0)-p.longCallPremium;
+}
+function draw(){
+ const mult=Math.max(1,read('multiplier')||100),qty=Math.max(1,read('contracts')||1),scale=mult*qty,stock=Math.max(0,read('stock')||0);
+ let p={};examples[current].fields.forEach(([id])=>p[id]=read(id));
+ let credit=0,lower=null,upper=null,maxProfit,maxLoss,desc='';
+ if(current==='straddle'){
+  const debit=p.callPremium+p.putPremium, k=p.callStrike;
+  lower=k-debit;upper=k+debit;maxLoss=debit*scale;maxProfit=Infinity;
+  desc='The maximum loss occurs at the shared strike. Profit grows if the stock finishes far enough above or below the breakevens.';
+ }else if(current==='strangle'){
+  const debit=p.putPremium+p.callPremium;
+  lower=p.putStrike-debit;upper=p.callStrike+debit;maxLoss=debit*scale;maxProfit=Infinity;
+  desc='The maximum loss occurs anywhere between the two long strikes. The stock must move beyond a breakeven for the position to profit.';
+ }else{
+  credit=p.shortPutPremium+p.shortCallPremium-p.longPutPremium-p.longCallPremium;
+  const putWidth=p.shortPut-p.longPut,callWidth=p.longCall-p.shortCall;
+  lower=p.shortPut-credit;upper=p.shortCall+credit;
+  maxProfit=credit*scale;maxLoss=(Math.max(putWidth,callWidth)-credit)*scale;
+  desc='Maximum profit is the net credit. Maximum loss is the wider wing width minus the credit, multiplied by the contract multiplier and quantity. Check that the strikes are ordered and the credit is positive.';
+ }
+ const pl=payoff(stock,p)*scale;
+ $('selectedPrice').textContent=price(stock);$('pl').textContent=money(pl);$('pl').className=pl>=0?'positive':'negative';
+ $('lowerBE').textContent=price(lower);$('upperBE').textContent=price(upper);
+ $('maxProfit').textContent=maxProfit===Infinity?'Unlimited upside':money(maxProfit);
+ $('maxLoss').textContent=money(maxLoss);
+ $('explain').textContent=desc;
+ renderChart(p,stock,scale,lower,upper);
+}
+function renderChart(p,stock,scale,lower,upper){
+ const strikes=Object.entries(p).filter(([k])=>k.toLowerCase().includes('strike')||['longPut','shortPut','shortCall','longCall'].includes(k)).map(x=>x[1]).filter(Number.isFinite);
+ const center=read('stock')||100,lo=Math.max(0,Math.min(...strikes,lower,center)-Math.max(10,center*.15)),hi=Math.max(...strikes,upper,center)+Math.max(10,center*.15);
+ const vals=Array.from({length:121},(_,i)=>lo+(hi-lo)*i/120),profits=vals.map(s=>payoff(s,p)*scale);
+ const min=Math.min(0,...profits),max=Math.max(0,...profits),pad=(max-min)*.12||10,ymin=min-pad,ymax=max+pad;
+ const W=760,H=330,L=65,R=20,T=20,B=45,x=s=>L+(s-lo)/(hi-lo)*(W-L-R),y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ let path=vals.map((s,i)=>(i?'L':'M')+x(s).toFixed(1)+','+y(profits[i]).toFixed(1)).join(' ');
+ let ticks=Array.from({length:5},(_,i)=>ymin+(ymax-ymin)*i/4);
+ let grid=ticks.map(v=>'<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#e1e6eb"/><text x="'+(L-9)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#5b6675">'+money(v)+'</text>').join('');
+ let marker='<line x1="'+x(stock)+'" y1="'+T+'" x2="'+x(stock)+'" y2="'+(H-B)+'" stroke="#2457a7" stroke-dasharray="5 4"/>';
+ $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Expiration profit and loss curve"><text x="'+L+'" y="14" font-size="11" fill="#5b6675">Total P/L</text>'+grid+'<line x1="'+L+'" y1="'+y(0)+'" x2="'+(W-R)+'" y2="'+y(0)+'" stroke="#667085" stroke-width="1.5"/>'+marker+'<path d="'+path+'" fill="none" stroke="#2457a7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="'+x(stock)+'" y="'+(H-13)+'" text-anchor="middle" font-size="11" fill="#2457a7">Selected price</text><text x="'+L+'" y="'+(H-13)+'" font-size="11" fill="#5b6675">$'+lo.toFixed(0)+'</text><text x="'+(W-R)+'" y="'+(H-13)+'" text-anchor="end" font-size="11" fill="#5b6675">$'+hi.toFixed(0)+'</text><text x="'+(W/2)+'" y="'+(H-1)+'" text-anchor="middle" font-size="11" fill="#5b6675">Stock price at expiration</text></svg>';
+}
+function setup(){
+ current=$('strategy').value;
+ $('inputs').innerHTML=examples[current].fields.map(fieldHTML).join('');
+ $('stock').value=examples[current].stock;
+ $('inputs').querySelectorAll('input').forEach(el=>el.addEventListener('input',draw));
+ draw();
+}
+$('strategy').addEventListener('change',setup);
+$('inputs').addEventListener('input',draw);
+$('stock').addEventListener('input',draw);
+$('contracts').addEventListener('input',draw);$('multiplier').addEventListener('input',draw);
+$('reset').addEventListener('click',()=>{examples[current].fields.forEach(([id,,v])=>$(id).value=v);$('stock').value=examples[current].stock;$('contracts').value=1;$('multiplier').value=100;draw()});
+setup();
+</script>
+</body>
+</html>
