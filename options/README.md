@@ -4,6 +4,10 @@ This guide introduces three multi-leg options strategies: **Long Straddles**, **
 
 > **Educational note:** Examples are hypothetical and use simplified expiration values. They are not trade recommendations. Options can expire worthless, and multi-leg strategies introduce execution, liquidity, assignment, and expiration risks. Contract multipliers are usually 100 shares, but always verify the contract specifications.
 
+## Try it yourself: interactive payoff calculator
+
+[Open the interactive options payoff calculator](payoff-calculator.html) to experiment with long straddles, long strangles, and iron condors. Change strikes, premiums, contract quantity, multiplier, and the stock price at expiration to see the payoff curve, breakevens, and estimated maximum profit/loss update instantly.
+
 ## The quick story: three different market opinions
 
 Imagine a stock is trading around $100.
